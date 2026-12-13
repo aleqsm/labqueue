@@ -1,0 +1,10 @@
+﻿.venv/
+.env
+__pycache__/
+*.py[cod]
+*.sqlite3
+.DS_Store
+
+download.txt
+LabQueue_Алексей.docx
+ФИНАЛЬНЫЙ ПРОЕКТ 2026.pdf
