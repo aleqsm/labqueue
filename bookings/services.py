@@ -139,6 +139,19 @@ def update_booking(booking: Booking, user, discipline, task: str) -> Booking:
     if conflict:
         raise ValidationError("У вас уже есть другая активная запись по этой дисциплине на эту пару.")
 
+    other_cancelled = (
+        Booking.objects.filter(
+            slot=locked_booking.slot,
+            student=locked_booking.student,
+            discipline=discipline,
+            is_cancelled=True,
+        )
+        .exclude(pk=locked_booking.pk)
+        .first()
+    )
+    if other_cancelled:
+        other_cancelled.delete()
+
     locked_booking.discipline = discipline
     locked_booking.task = task_clean
     locked_booking.kind = _resolve_kind(locked_booking.slot, discipline)
