@@ -23,4 +23,5 @@ urlpatterns = [
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("schedule.urls")),
     path("", include("bookings.urls")),
+    path("schedule/", include("schedule.urls", namespace="schedule")),
 ]
