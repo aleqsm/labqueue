@@ -2,6 +2,13 @@ from django import forms
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
+class StudentRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Доступ только для студентов (role == 'student'), остальным — 403."""
+
+    def test_func(self):
+        return getattr(self.request.user, "role", None) == "student"
+
+
 class TeacherRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     """Доступ только для преподавателей (role == 'teacher'), остальным — 403."""
 

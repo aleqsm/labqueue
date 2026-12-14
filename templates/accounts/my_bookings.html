@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Мои записи — LabQueue{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Мои записи</h2>
+  <a href="/" class="btn btn-outline-primary btn-sm">К расписанию пар</a>
+</div>
+
+<h5 class="mb-3">Предстоящие записи</h5>
+{% if upcoming_bookings %}
+  <div class="row g-3 mb-5">
+    {% for b in upcoming_bookings %}
+      <div class="col-12">
+        <div class="card shadow-sm {% if b.slot.is_cancelled %}border-danger{% endif %}">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+              <div>
+                <h5 class="card-title mb-1">
+                  {{ b.discipline.name }}
+                  <span class="badge {% if b.kind == 'submit' %}bg-primary{% else %}bg-info text-dark{% endif %} ms-2">
+                    {{ b.get_kind_display }}
+                  </span>
+                  {% if b.slot.is_cancelled %}
+                    <span class="badge bg-danger ms-1">Пара отменена преподавателем</span>
+                  {% endif %}
+                </h5>
+                <div class="text-muted small mb-2">
+                  Дата: <strong>{{ b.slot.date|date:"d.m.Y" }}</strong>
+                  · {{ b.slot.pair_number }} пара
+                  · Пара по расписанию: {{ b.slot.discipline.name }}
+                </div>
+                <p class="mb-0"><strong>Тема / работа:</strong> {{ b.task }}</p>
+              </div>
+
+              {% if not b.slot.is_cancelled %}
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#editForm{{ b.pk }}"
+                  >
+                    Редактировать
+                  </button>
+
+                  <form method="post" action="{% url 'my_booking_cancel' b.pk %}" onsubmit="return confirm('Отменить запись на эту пару?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Отменить</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if not b.slot.is_cancelled %}
+              <div class="collapse mt-3 pt-3 border-top" id="editForm{{ b.pk }}">
+                <form method="post" action="{% url 'my_booking_edit' b.pk %}" class="row g-2 align-items-end">
+                  {% csrf_token %}
+                  <div class="col-md-4">
+                    <label class="form-label small mb-1">Дисциплина</label>
+                    <select name="discipline" class="form-select form-select-sm" required>
+                      {% for d in disciplines %}
+                        <option value="{{ d.pk }}" {% if d.pk == b.discipline_id %}selected{% endif %}>
+                          {{ d.name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small mb-1">Что сдаёте / вопрос</label>
+                    <input type="text" name="task" class="form-control form-control-sm" value="{{ b.task }}" maxlength="200" required>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-sm btn-success w-100">Сохранить</button>
+                  </div>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-light border mb-5">
+    У вас пока нет предстоящих записей. Перейдите в <a href="/">расписание</a>, чтобы записаться на пару.
+  </div>
+{% endif %}
+
+<h5 class="mb-3 text-muted">Архив и отменённые записи</h5>
+{% if archive_bookings %}
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Дата</th>
+          <th>Дисциплина</th>
+          <th>Тип</th>
+          <th>Задача</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in archive_bookings %}
+          <tr class="text-muted">
+            <td>{{ b.slot.date|date:"d.m.Y" }}</td>
+            <td>{{ b.discipline.name }}</td>
+            <td>{{ b.get_kind_display }}</td>
+            <td>{{ b.task }}</td>
+            <td>
+              {% if b.is_cancelled %}
+                <span class="badge bg-secondary">Отменена вами</span>
+              {% elif b.slot.is_cancelled %}
+                <span class="badge bg-danger">Пара отменена</span>
+              {% else %}
+                <span class="badge bg-light text-dark border">Прошедшая</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted small">Прошедших или отменённых записей нет.</p>
+{% endif %}
+{% endblock %}
