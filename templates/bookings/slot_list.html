@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Расписание и записи — LabQueue{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Пары и очереди</h1>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Дата и пара</th>
+        <th>Дисциплина</th>
+        <th>Преподаватель</th>
+        <th>Места</th>
+        <th>Статус</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in slot_items %}
+        <tr class="{% if item.slot.is_cancelled or item.is_past %}table-light text-muted{% endif %}">
+          <td>
+            <strong>{{ item.slot.date|date:"d.m.Y" }}</strong> · пара {{ item.slot.pair_number }}
+          </td>
+          <td>{{ item.slot.discipline.name }}</td>
+          <td>{{ item.slot.teacher.full_name|default:item.slot.teacher.username }}</td>
+          <td>{{ item.taken }} / {{ item.limit }}</td>
+          <td>
+            <span class="badge text-bg-{{ item.status_badge }}">{{ item.status_label }}</span>
+          </td>
+          <td class="text-end">
+            <a href="{% url 'slot_detail' item.slot.pk %}" class="btn btn-sm btn-outline-primary">
+              Открыть
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="text-muted">Слотов пока нет — прогони seed или добавь пару.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
