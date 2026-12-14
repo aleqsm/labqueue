@@ -12,7 +12,12 @@
       <a class="navbar-brand" href="/">LabQueue</a>
       {% if request.user.is_authenticated %}
         <div class="d-flex align-items-center gap-3">
-          <span class="navbar-text">{{ request.user.get_full_name|default:request.user.username }}</span>
+          {% if request.user.role == "student" %}
+            <a class="nav-link p-0" href="{% url 'my_bookings' %}">Мои записи</a>
+          {% endif %}
+          <a class="nav-link p-0" href="{% url 'profile' %}">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </a>
           <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-outline-secondary">Выйти</button>
