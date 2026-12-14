@@ -81,6 +81,23 @@ class BookingRulesTestCase(TestCase):
         with self.assertRaises(ValidationError):
             book(self.student_c1, self.slot.pk, self.disc_db_c2, "ЛР 1")
 
+    def test_reject_duplicate_active_booking(self):
+        book(self.student_c2, self.slot.pk, self.disc_db_c2, "ЛР 1")
+        with self.assertRaises(ValidationError):
+            book(self.student_c2, self.slot.pk, self.disc_db_c2, "ЛР 1 повторно")
+
+    def test_reject_when_slot_full(self):
+        small_slot = Slot.objects.create(
+            teacher=self.teacher,
+            pair_number=4,
+            discipline=self.disc_db_c2,
+            capacity=1,
+            date=self.future_date,
+        )
+        book(self.student_c2, small_slot.pk, self.disc_db_c2, "Первый")
+        with self.assertRaises(ValidationError):
+            book(self.other_student_c2, small_slot.pk, self.disc_db_c2, "Второй")    
+
     def test_capacity_capped_at_max_capacity_even_if_higher(self):
         over_capacity_slot = Slot.objects.create(
             teacher=self.teacher,
