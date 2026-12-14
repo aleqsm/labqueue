@@ -1,22 +1,22 @@
-from django.shortcuts import render
-
-from django.contrib.auth import login
-from django.shortcuts import redirect, render
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.generic import CreateView
 
 from .forms import StudentSignUpForm
 
 
-def signup_view(request):
-    if request.user.is_authenticated:
-        return redirect("/")
+class SignUpView(CreateView):
+    form_class = StudentSignUpForm
+    template_name = "registration/signup.html"
+    success_url = reverse_lazy("login")
 
-    if request.method == "POST":
-        form = StudentSignUpForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect("/")
-    else:
-        form = StudentSignUpForm()
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(self.success_url)
+        return super().dispatch(request, *args, **kwargs)
 
-    return render(request, "registration/signup.html", {"form": form})
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Аккаунт студента создан. Можно войти.")
+        return response
