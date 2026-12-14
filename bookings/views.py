@@ -1,6 +1,4 @@
-from django.shortcuts import render
-
-# Create your views here.
+from django.db.models import Count, Q
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -57,4 +55,52 @@ def slot_detail(request, pk):
             "limit": limit,
             "form": form,
         },
+    )
+
+
+@login_required
+def slot_list(request):
+    today = timezone.localdate()
+    slots_qs = (
+        Slot.objects.select_related("teacher", "discipline")
+        #.prefetch_related("bookings")
+        .order_by("date", "pair_number", "id")
+    )
+
+    slot_items = []
+    for slot in slots_qs:
+        taken = active_count(slot)
+        limit = slot_limit(slot)
+        free = max(limit - taken, 0)
+        is_past = slot.date < today
+
+        if slot.is_cancelled:
+            status_label = "Отменена"
+            status_badge = "secondary"
+        elif is_past:
+            status_label = "Прошла"
+            status_badge = "light text-dark border"
+        elif free == 0:
+            status_label = "Мест нет"
+            status_badge = "danger"
+        else:
+            status_label = f"Свободно: {free}"
+            status_badge = "success"
+
+        slot_items.append(
+            {
+                "slot": slot,
+                "taken": taken,
+                "limit": limit,
+                "free": free,
+                "is_past": is_past,
+                "status_label": status_label,
+                "status_badge": status_badge,
+            }
+        )
+
+    return render(
+        request,
+        "bookings/slot_list.html",
+        {"slot_items": slot_items},
     )
