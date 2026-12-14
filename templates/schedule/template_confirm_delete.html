@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление слота{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Удаление эталонного слота</h1>
+<p>Удалить слот: <strong>{{ template_slot.discipline.name }}</strong> (день {{ template_slot.weekday }}, пара {{ template_slot.pair_number }})?</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">Удалить</button>
+  <a href="{% url 'schedule:template_list' %}" class="btn btn-outline-secondary">Отмена</a>
+</form>
+{% endblock %}

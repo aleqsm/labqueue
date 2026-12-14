@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Эталонная неделя{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Эталонная неделя</h1>
+  <a href="{% url 'schedule:template_create' %}" class="btn btn-primary">Добавить слот</a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <thead>
+      <tr>
+        <th>День недели</th>
+        <th>Пара</th>
+        <th>Дисциплина</th>
+        <th>Мест</th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in templates %}
+      <tr>
+        <td>{{ item.weekday }}</td>
+        <td>{{ item.pair_number }}</td>
+        <td>{{ item.discipline.name }}</td>
+        <td>{{ item.capacity }}</td>
+        <td>
+          <a href="{% url 'schedule:template_update' item.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+          <a href="{% url 'schedule:template_delete' item.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" class="text-muted">Эталонных слотов пока нет.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Календарь на 2 недели{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Календарь на 2 недели ({{ start_date|date:"d.m.Y" }} — {{ end_date|date:"d.m.Y" }})</h1>
+
+<div class="table-responsive">
+  <table class="table table-bordered align-middle text-center">
+    <thead>
+      <tr>
+        <th>Пара</th>
+        {% for day in days %}
+        <th>{{ day|date:"d.m" }}<br><small class="text-muted">{{ day|date:"D" }}</small></th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th>№ {{ row.pair_number }}</th>
+        {% for cell in row.cells %}
+        <td>
+          {% if cell.status == "empty" %}
+            <span class="badge bg-light text-dark">empty</span>
+          {% elif cell.status == "cancelled" %}
+            <span class="badge bg-secondary">cancelled</span>
+          {% elif cell.status == "open" %}
+            <span class="badge bg-success">open</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">full</span>
+          {% endif %}
+          {% for slot in cell.slots %}
+            <div class="mt-1">
+              <a href="{% url 'slot_detail' slot.pk %}" class="small">
+                {{ slot.discipline.name }} ({{ slot.active_bookings }}/{{ slot.capacity }})
+              </a>
+            </div>
+          {% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
