@@ -14,6 +14,7 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from accounts.models import User
 from bookings.models import Booking
 from .forms import SlotUpdateForm, TemplateSlotForm
+from .forms import SlotCreateForm, SlotUpdateForm, TemplateSlotForm
 from .models import Discipline, Slot, TemplateSlot
 from .services import generate_slots
 
@@ -44,17 +45,26 @@ class TemplateSlotListView(TeacherRequiredMixin, ListView):
         return qs
 
 
-class TemplateSlotCreateView(TeacherRequiredMixin, CreateView):
-    model = TemplateSlot
-    form_class = TemplateSlotForm
-    template_name = "schedule/template_form.html"
-    success_url = reverse_lazy("schedule:template_list")
+class SlotCreateView(TeacherRequiredMixin, CreateView):
+    model = Slot
+    form_class = SlotCreateForm
+    template_name = "schedule/slot_form.html"
+    success_url = reverse_lazy("schedule:calendar")
+
+    def get_initial(self):
+        initial = super().get_initial()
+        date_str = self.request.GET.get("date")
+        pair_str = self.request.GET.get("pair")
+        if date_str:
+            initial["date"] = date_str
+        if pair_str and pair_str.isdigit():
+            initial["pair_number"] = int(pair_str)
+        return initial
 
     def form_valid(self, form):
         form.instance.teacher = self.request.user
-        messages.success(self.request, "Эталонный слот добавлен.")
+        messages.success(self.request, "Пара добавлена в календарь.")
         return super().form_valid(form)
-
 
 class TemplateSlotUpdateView(TeacherRequiredMixin, UpdateView):
     model = TemplateSlot
@@ -138,11 +148,12 @@ def calendar_view(request):
         rows.append({"pair_number": pair_num, "cells": cells})
 
     context = {
-        "days": days,
-        "rows": rows,
-        "start_date": start_date,
-        "end_date": end_date,
-    }
+    "days": days,
+    "rows": rows,
+    "start_date": start_date,
+    "end_date": end_date,
+    "is_teacher": _is_teacher(request.user),
+}
     return render(request, "schedule/calendar.html", context)
 
 

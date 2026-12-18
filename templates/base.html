@@ -23,7 +23,7 @@
       </li>
       {% if request.user.is_authenticated and request.user.role == "teacher" or request.user.is_superuser %}
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'schedule:template_list' %}">Эталонная неделя</a>
+          <a class="nav-link" href="{% url 'schedule:slot_create' %}">Добавить пару</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="{% url 'schedule:teacher_slots' %}">Мои пары</a>

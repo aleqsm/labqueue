@@ -13,4 +13,5 @@ urlpatterns = [
     path("teacher/template/create/", views.TemplateSlotCreateView.as_view(), name="template_create"),
     path("teacher/template/<int:pk>/edit/", views.TemplateSlotUpdateView.as_view(), name="template_update"),
     path("teacher/template/<int:pk>/delete/", views.TemplateSlotDeleteView.as_view(), name="template_delete"),
+    path("teacher/slots/create/", views.SlotCreateView.as_view(), name="slot_create"),
 ]

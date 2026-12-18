@@ -27,3 +27,11 @@ class SlotUpdateForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Slot
         fields = ["discipline", "capacity", "is_cancelled"]
+
+class SlotCreateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Slot
+        fields = ["date", "pair_number", "discipline", "capacity"]
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}),
+        }
