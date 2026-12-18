@@ -13,6 +13,32 @@
       {% if request.user.is_authenticated %}
         <span class="navbar-text">{{ request.user.get_full_name|default:request.user.username }}</span>
       {% endif %}
+    <nav class="navbar navbar-light bg-light border-bottom mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="/">LabQueue</a>
+
+    <ul class="navbar-nav flex-row gap-3 me-auto">
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'schedule:calendar' %}">Календарь</a>
+      </li>
+      {% if request.user.is_authenticated and request.user.role == "teacher" or request.user.is_superuser %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'schedule:template_list' %}">Эталонная неделя</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'schedule:teacher_slots' %}">Мои пары</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'schedule:teacher_bookings' %}">Записи студентов</a>
+        </li>
+      {% endif %}
+    </ul>
+
+    {% if request.user.is_authenticated %}
+      <span class="navbar-text">{{ request.user.get_full_name|default:request.user.username }}</span>
+    {% endif %}
+  </div>
+</nav>
     </div>
   </nav>
 
